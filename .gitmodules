@@ -1,14 +1,12 @@
 [submodule "enyo-app/enyo"]
 	path = enyo-app/enyo
-	url = https://github.com/enyojs/enyo.git
-	branch = 2.5.1-release
-
+	url = https://github.com/webOSArchive/enyo2.git
+	branch = 2.5-webosarchive
 [submodule "enyo-app/lib/onyx"]
 	path = enyo-app/lib/onyx
-	url = https://github.com/enyojs/onyx.git
-	branch = 2.5.1-release
-
+	url = https://github.com/webOSArchive/enyo2-onyx.git
+	branch = 2.5-webosarchive
 [submodule "enyo-app/lib/layout"]
 	path = enyo-app/lib/layout
-	url = https://github.com/enyojs/layout.git
-	branch = 2.5.1-release
+	url = https://github.com/webOSArchive/enyo2-layout.git
+	branch = 2.5-webosarchive

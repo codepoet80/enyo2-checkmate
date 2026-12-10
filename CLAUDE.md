@@ -115,6 +115,12 @@ The application follows EnyoJS 2 framework conventions with a component-based ar
 - **Layout Library**: Advanced layouts in `enyo-app/lib/layout/`
 - **Onyx UI**: Material-style components in `enyo-app/lib/onyx/`
 
+All three are git submodules from webOSArchive's maintained Enyo 2.5 (branch
+`2.5-webosarchive` of `webOSArchive/enyo2`, `enyo2-onyx` and `enyo2-layout`),
+shared with the other Enyo 2 apps. Clone with `--recurse-submodules`, or run
+`git submodule update --init`. Don't edit them here: fix the framework in the
+fork, then move the submodule pointer (`git submodule update --remote`).
+
 ## Platform-Specific Notes
 
 ### webOS/LuneOS

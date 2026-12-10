@@ -4,7 +4,7 @@
 
 This is a cross-platform app for my [Check Mate To Do List](https://github.com/codepoet80/checkmate-service) service. 
 
-This was built to work on a variety of devices by using [EnyoJS](https://github.com/codepoet80/enyo2), starting from a [Bootplate](https://github.com/codepoet80/enyo2-bootplate).
+This was built to work on a variety of devices by using [EnyoJS](https://github.com/webOSArchive/enyo2), starting from a [Bootplate](https://github.com/webOSArchive/enyo2-bootplate).
 
 EnyoJS (Enyo2) was a Javascript toolkit that evolved out of Palm/HPs webOS mobile platform. I built this as a way to explore creating apps that will work on both old and new devices -- something that the Check Mate service has done since I first made it (it even works on OpenStep, Classic MacOS and Windows 95!)
 
