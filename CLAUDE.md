@@ -119,7 +119,11 @@ All three are git submodules from webOSArchive's maintained Enyo 2.5 (branch
 `2.5-webosarchive` of `webOSArchive/enyo2`, `enyo2-onyx` and `enyo2-layout`),
 shared with the other Enyo 2 apps. Clone with `--recurse-submodules`, or run
 `git submodule update --init`. Don't edit them here: fix the framework in the
-fork, then move the submodule pointer (`git submodule update --remote`).
+fork and push it to `2.5-webosarchive`. Every `build.sh` run moves the submodules
+to that branch's head (it checks out any that are missing, skips one with local
+changes, and carries on if GitHub is unreachable), so the fix arrives at the next
+build. Commit the moved pointers with the build. `CHECKMATE_ENYO_PIN=1 ./build.sh ...`
+builds exactly the recorded commits instead, e.g. to rebuild an old release.
 
 ## Platform-Specific Notes
 

@@ -279,6 +279,48 @@ if [[ $www -eq 0 ]] && [[ $webOS -eq 0 ]] && [[ $android -eq 0 ]] ; then
     exit
 fi
 
+# Enyo, Onyx and Layout are submodules of webOSArchive's forks (branch
+# 2.5-webosarchive, set in .gitmodules), shared with the other Enyo 2 apps. Every
+# build moves them to that branch's head, so a framework fix reaches this app at
+# its next build; commit the moved pointers with the build. Fix the framework in
+# the fork, never here. CHECKMATE_ENYO_PIN=1 builds exactly what is pinned
+# (e.g. to rebuild an old release).
+update_enyo() {
+    local sm before after
+    for sm in enyo-app/enyo enyo-app/lib/onyx enyo-app/lib/layout; do
+        # Check out only a submodule that isn't there yet (a fresh clone). A plain
+        # "submodule update" would put every one back on the commit this repo
+        # records, undoing an uncommitted move or a commit checked out on purpose.
+        if [ ! -e "$mydir/$sm/.git" ]; then
+            git -C "$mydir" submodule update --init --quiet "$sm" || {
+                echo "Error: could not check out $sm" >&2
+                exit 1
+            }
+        fi
+        if [ -n "$(git -C "$mydir/$sm" status --porcelain)" ]; then
+            echo "WARNING: $sm has local changes; leaving it where it is"
+            continue
+        fi
+        before=$(git -C "$mydir/$sm" rev-parse --short HEAD)
+        if [ "${CHECKMATE_ENYO_PIN:-0}" = "1" ]; then
+            git -C "$mydir" submodule update --quiet "$sm"
+            after=$(git -C "$mydir/$sm" rev-parse --short HEAD)
+            [ "$before" != "$after" ] && echo "Enyo: $sm back to its pinned $after (CHECKMATE_ENYO_PIN=1)"
+            continue
+        fi
+        if ! git -C "$mydir" submodule update --remote --quiet "$sm" 2>/dev/null; then
+            echo "WARNING: could not update $sm (offline?); building $before"
+            continue
+        fi
+        after=$(git -C "$mydir/$sm" rev-parse --short HEAD)
+        if [ "$before" != "$after" ]; then
+            echo "Enyo: $sm moved $before -> $after:"
+            git -C "$mydir/$sm" log --oneline "$before..$after" | sed 's/^/    /'
+        fi
+    done
+}
+update_enyo
+
 if [ $webOS -eq 1 ]; then
     echo "Building for LuneOS/webOS..."
     # webOS requires Java 8
