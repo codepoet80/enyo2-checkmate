@@ -122,7 +122,7 @@ shared with the other Enyo 2 apps. Clone with `--recurse-submodules`, or run
 fork and push it to `2.5-webosarchive`. Every `build.sh` run moves the submodules
 to that branch's head (it checks out any that are missing, skips one with local
 changes, and carries on if GitHub is unreachable), so the fix arrives at the next
-build. Commit the moved pointers with the build. `CHECKMATE_ENYO_PIN=1 ./build.sh ...`
+build. Commit the moved pointers with the build. `ENYO_PIN=1 ./build.sh ...`
 builds exactly the recorded commits instead, e.g. to rebuild an old release.
 
 ## Platform-Specific Notes

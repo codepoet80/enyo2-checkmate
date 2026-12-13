@@ -280,11 +280,11 @@ if [[ $www -eq 0 ]] && [[ $webOS -eq 0 ]] && [[ $android -eq 0 ]] ; then
 fi
 
 # Enyo, Onyx and Layout are submodules of webOSArchive's forks (branch
-# 2.5-webosarchive, set in .gitmodules), shared with the other Enyo 2 apps. Every
+# 2.5-webosarchive, set in .gitmodules), shared by all the Enyo 2 apps. Every
 # build moves them to that branch's head, so a framework fix reaches this app at
 # its next build; commit the moved pointers with the build. Fix the framework in
-# the fork, never here. CHECKMATE_ENYO_PIN=1 builds exactly what is pinned
-# (e.g. to rebuild an old release).
+# the fork, never here. ENYO_PIN=1 builds exactly what is pinned (e.g. to rebuild
+# an old release).
 update_enyo() {
     local sm before after
     for sm in enyo-app/enyo enyo-app/lib/onyx enyo-app/lib/layout; do
@@ -302,10 +302,10 @@ update_enyo() {
             continue
         fi
         before=$(git -C "$mydir/$sm" rev-parse --short HEAD)
-        if [ "${CHECKMATE_ENYO_PIN:-0}" = "1" ]; then
+        if [ "${ENYO_PIN:-0}" = "1" ]; then
             git -C "$mydir" submodule update --quiet "$sm"
             after=$(git -C "$mydir/$sm" rev-parse --short HEAD)
-            [ "$before" != "$after" ] && echo "Enyo: $sm back to its pinned $after (CHECKMATE_ENYO_PIN=1)"
+            [ "$before" != "$after" ] && echo "Enyo: $sm back to its pinned $after (ENYO_PIN=1)"
             continue
         fi
         if ! git -C "$mydir" submodule update --remote --quiet "$sm" 2>/dev/null; then
