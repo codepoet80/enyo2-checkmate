@@ -137,6 +137,17 @@ fork, then move the submodule pointer (`git submodule update --remote`).
 - Uses Cordova wrapper in `cordova-wrapper/`
 - Build output: `.apk` and `.aab` files in `bin/`
 - Requires Android SDK and platform tools
+- `build.sh` adds the cordova-android version pinned in `cordova-wrapper/package.json`. A bare `cordova platform add android` installs the newest release and rewrites package.json. With 15.x, the resource merge then fails on a duplicate `cdv_splashscreen_background`.
+- versionName comes from `enyo-app/appinfo.json`. versionCode is the one Cordova derives from it (2.4.1 → 20401), not the build number: APKs already released carry 20100, and the build number is far below that.
+
+**Android releases (F-Droid).** Check Mate is listed in the webOS Archive F-Droid repo (`~/Projects/fdroid-repo`: `metadata/` and `sources/com.webosarchive.checkmatehd.yml`). That repo takes `checkmate-*-release.apk` from the newest GitHub release, and refuses any APK not signed by the pinned key (SHA-256 `9546873669ad…203b04`, the same key as Lunacy and Papyrus). The key is `~/Projects/Google Play Signing Keys/play-keystore.jks`: PKCS12, alias `upload`. Its password is the **first word** of `keypass` beside it. Never copy it into this repo. To release:
+1. Bump `version` in `enyo-app/appinfo.json`.
+2. Write a temporary `build.json` outside the repo (`{"android":{"release":{keystore, storePassword, alias:"upload", password, keystoreType:"pkcs12", packageType:"apk"}}}`). Run `CHECKMATE_BUILD_JSON=<it> ./build.sh webos android www --release`, then delete it. `cordova-wrapper/build.json` is git-ignored as a backstop.
+3. `apksigner verify --print-certs bin/checkmate-*-release.apk` must show the pinned SHA-256.
+4. Create a GitHub release attaching `checkmate-<version>-v<build>-release.apk`, the `.ipk` and a zip of `bin/www`.
+5. Publishing to F-Droid happens on the machine holding the repo's own key: `python3 -I fetch-new.py com.webosarchive.checkmatehd`, then upload `repo/` and `archive/` (see that repo's MAINTAINING.md).
+
+Release and debug builds are signed with different keys, and the APKs on earlier GitHub releases were debug builds. To switch between them on a device, uninstall the old one first.
 
 ## EnyoJS Framework Conventions
 

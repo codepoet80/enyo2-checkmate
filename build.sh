@@ -234,6 +234,7 @@ www=0
 webOS=0
 android=0
 eink=0
+release=0
 verbose=
 argcordova=
 for arg in "$@"; do
@@ -262,6 +263,7 @@ for arg in "$@"; do
     if [ "$arg" = "--release" ]; then
     echo "adding release flag"
         argcordova="$argcordova--release "
+        release=1
     fi
     if [ "$arg" = "--prod" ]; then
     echo "adding prod flag"
@@ -363,15 +365,35 @@ if [ $android -eq 1 ]; then
         npx cordova platform remove android
     fi
 
-    echo "Adding Android platform..."
-    npx cordova platform add android
+    # Add the cordova-android that package.json pins. A bare "platform add android"
+    # takes the newest release instead and rewrites package.json to match; 15.x
+    # also defines cdv_splashscreen_background, which then clashes with ours in
+    # resources/android/values/colors.xml and fails the resource merge.
+    cdvandroid=$(sed -n 's/.*"cordova-android"[[:space:]]*:[[:space:]]*"\([^"]*\)".*/\1/p' package.json | head -1)
+    echo "Adding Android platform (cordova-android@$cdvandroid)..."
+    npx cordova platform add "android@$cdvandroid" || exit 1
 
     echo "Copying to Cordova..."
     cp -R $mydir/enyo-app/deploy/* $mydir/cordova-wrapper/www
 
+    # Keep the APK's versionName in step with appinfo.json. No android-versionCode:
+    # Cordova derives it from the version (2.4.1 -> 20401), which stays above the
+    # 20100 that the APKs already on GitHub carry; the build number (under 100)
+    # would not.
+    appver=$(sed -n 's/.*"version"[[:space:]]*:[[:space:]]*"\([^"]*\)".*/\1/p' $mydir/enyo-app/appinfo.json | head -1)
+    sed -i.bak -E "s/(<widget [^>]*) version=\"[^\"]*\"/\1 version=\"$appver\"/" $mydir/cordova-wrapper/config.xml
+    rm -f $mydir/cordova-wrapper/config.xml.bak
+
+    # Signing: cordova reads cordova-wrapper/build.json (git-ignored), or set
+    # CHECKMATE_BUILD_JSON to a config kept outside the repo, so the keystore
+    # password never has to live in this tree.
+    if [ $release -eq 1 ] && [ -n "${CHECKMATE_BUILD_JSON:-}" ]; then
+        argcordova="$argcordova--buildConfig=$CHECKMATE_BUILD_JSON "
+    fi
+
     cd $mydir/cordova-wrapper
     echo "Building Cordova..."
-    npx cordova build android $argcordova
+    npx cordova build android $argcordova || exit 1
 
     appname=$(grep '"name"' $mydir/cordova-wrapper/package.json | head -1 | sed 's/.*"name": *"\([^"]*\)".*/\1/')
 
@@ -386,9 +408,19 @@ if [ $android -eq 1 ]; then
         appname="$appname-eink"
     fi
 
-    # Extract app name from package.json and rename APK
-    cp $mydir/cordova-wrapper/platforms/android/app/build/outputs/apk/debug/*.apk $mydir/bin/${appname}-debug.apk 2>/dev/null
-    cp $mydir/cordova-wrapper/platforms/android/app/build/outputs/bundle/release/*.aab $mydir/bin/${appname}-debug.aab 2>/dev/null
+    if [ $release -eq 1 ]; then
+        # Release builds are what the webOS Archive F-Droid repo takes from GitHub
+        # releases (its sources/ entry matches checkmate-*-release.apk).
+        buildnum=$(tr -cd '0-9' < $mydir/buildnumber)
+        relname="checkmate"
+        [ $eink -eq 1 ] && relname="checkmate-eink"
+        cp $mydir/cordova-wrapper/platforms/android/app/build/outputs/apk/release/*.apk $mydir/bin/${relname}-${appver}-v${buildnum}-release.apk 2>/dev/null
+        cp $mydir/cordova-wrapper/platforms/android/app/build/outputs/bundle/release/*.aab $mydir/bin/${relname}-${appver}-v${buildnum}-release.aab 2>/dev/null
+    else
+        # Extract app name from package.json and rename APK
+        cp $mydir/cordova-wrapper/platforms/android/app/build/outputs/apk/debug/*.apk $mydir/bin/${appname}-debug.apk 2>/dev/null
+        cp $mydir/cordova-wrapper/platforms/android/app/build/outputs/bundle/release/*.aab $mydir/bin/${appname}-debug.aab 2>/dev/null
+    fi
 fi
 
 echo "Cleaning up..."
