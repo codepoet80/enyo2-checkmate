@@ -359,6 +359,14 @@ if [ $android -eq 1 ]; then
     cp $mydir/enyo-app/icon.png $mydir/cordova-wrapper/www/
     cp $mydir/enyo-app/icon-256.png $mydir/cordova-wrapper/www/
 
+    # Read the cordova-android version package.json pins before anything else:
+    # "platform remove" below also deletes it from package.json.
+    cdvandroid=$(sed -n 's/.*"cordova-android"[[:space:]]*:[[:space:]]*"\([^"]*\)".*/\1/p' package.json | head -1)
+    if [ -z "$cdvandroid" ]; then
+        echo "Error: no cordova-android version in cordova-wrapper/package.json" >&2
+        exit 1
+    fi
+
     # Remove old Android platform if it exists
     if [ -d "platforms/android" ]; then
         echo "Removing old Android platform..."
@@ -369,7 +377,6 @@ if [ $android -eq 1 ]; then
     # takes the newest release instead and rewrites package.json to match; 15.x
     # also defines cdv_splashscreen_background, which then clashes with ours in
     # resources/android/values/colors.xml and fails the resource merge.
-    cdvandroid=$(sed -n 's/.*"cordova-android"[[:space:]]*:[[:space:]]*"\([^"]*\)".*/\1/p' package.json | head -1)
     echo "Adding Android platform (cordova-android@$cdvandroid)..."
     npx cordova platform add "android@$cdvandroid" || exit 1
 
